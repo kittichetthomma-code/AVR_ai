@@ -2,6 +2,7 @@
 #include <avr/io.h>
 #include <util/delay.h>
 #include <avr/interrupt.h>
+#include <stdio.h>
 #include "driver/i2c_master.h"
 #include "driver/timer.h"
 #include "driver/adc.h"
@@ -39,6 +40,7 @@ int main(void) {
         }
         if (conversion_pending && !adc_is_busy()) {
             uint16_t adc_val = adc_read_latest();
+            float voltage = adc_val * (5.0 / 1023.0); // Assuming a 10-bit ADC and a reference voltage of 5V
             adc_val *= 0.978;
             conversion_pending = false;
             if(adc_val_update != adc_val){
@@ -46,6 +48,10 @@ int main(void) {
                 PCF8574_Write(0x20,(adc_val % 10 << 4)|((adc_val / 10) % 10));
                 PCF8574_Write(0x21,(((adc_val /100) % 10) << 4)|(adc_val / 1000));
                 adc_val_update = adc_val;
+                lq_setCursor(&device, 0, 0);
+                char buffer[21];
+                snprintf(buffer, sizeof(buffer), "Voltage: %4d mV", (int)(voltage * 1000));
+                lq_print(&device, buffer);
             }
         }
     }
