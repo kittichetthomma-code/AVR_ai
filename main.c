@@ -2,23 +2,30 @@
 #include <avr/io.h>
 #include <util/delay.h>
 #include <avr/interrupt.h>
-#include "driver/twi.h"
+#include "driver/i2c_master.h"
 #include "driver/timer.h"
 #include "driver/adc.h"
+#include "display/liquid_crystal_i2c.h"
 
 // ฟังก์ชันส่งค่า 1 ไบต์ไปยัง PCF8574
 void PCF8574_Write(uint8_t addr,uint8_t data) {
-    twi_start();
-    twi_write((addr << 1) | 0); // SLA + W (Write bit = 0)
-    twi_write(data);                    // ส่งข้อมูลไปคุมขา P0-P7
-    twi_stop();
+    i2c_master_start(addr, 0); // เริ่มต้น I2C และส่ง address ของ PCF8574 (0x27) พร้อม bit R/W = 0 (Write)
+    i2c_master_write(data);                    // ส่งข้อมูลไปคุมขา P0-P7
+    i2c_master_stop();
 }
 
 int main(void) {
+    LiquidCrystalDevice_t device = lq_init(0x27, 20, 4, LCD_5x8DOTS); // intialize 4-lines display
+
+    lq_turnOnBacklight(&device); // simply turning on the backlight
+
+    lq_print(&device, "Hello world!");
+    lq_setCursor(&device, 1, 0); // moving cursor to the next line
+    lq_print(&device, "How are you?");
     uint32_t last_sample_ms = 0;
     bool conversion_pending = false;
     uint16_t adc_val_update = 0;
-    twi_init();
+    i2c_master_init(100000); // Initialize I2C with 100kHz frequency
     timer0_init_ms();
     adc_init(0);
     sei();
