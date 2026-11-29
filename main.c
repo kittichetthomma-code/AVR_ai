@@ -16,6 +16,12 @@ void PCF8574_Write(uint8_t addr,uint8_t data) {
 }
 
 int main(void) {
+        // 1. Set PC4 and PC5 as inputs (clear bits in DDRC)
+    DDRC &= ~((1 << PC4) | (1 << PC5));
+
+    // 2. Enable internal pull-up resistors (set bits in PORTC)
+    PORTC |= (1 << PC4) | (1 << PC5);
+    
     LiquidCrystalDevice_t device = lq_init(0x27, 20, 4, LCD_5x8DOTS); // intialize 4-lines display
 
     lq_turnOnBacklight(&device); // simply turning on the backlight
