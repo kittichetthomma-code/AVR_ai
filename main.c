@@ -3,36 +3,25 @@
 #include <util/delay.h>
 #include <avr/interrupt.h>
 #include <stdio.h>
-#include "driver/i2c_master.h"
 #include "driver/timer.h"
 #include "driver/adc.h"
-#include "display/liquid_crystal_i2c.h"
+#include "devices/lcd_i2c.h"
 
 // ฟังก์ชันส่งค่า 1 ไบต์ไปยัง PCF8574
 void PCF8574_Write(uint8_t addr,uint8_t data) {
-    i2c_master_start(addr, 0); // เริ่มต้น I2C และส่ง address ของ PCF8574 (0x27) พร้อม bit R/W = 0 (Write)
-    i2c_master_write(data);                    // ส่งข้อมูลไปคุมขา P0-P7
-    i2c_master_stop();
+    twi_start(); // เริ่มต้น I2C และส่ง address ของ PCF8574 (0x27) พร้อม bit R/W = 0 (Write)
+    twi_write(addr << 1 | TWI_WRITE); // ส่ง address ของ PCF8574 พร้อม bit R/W = 0 (Write)
+    twi_write(data);                    // ส่งข้อมูลไปคุมขา P0-P7
+    twi_stop();
 }
 
 int main(void) {
-        // 1. Set PC4 and PC5 as inputs (clear bits in DDRC)
-    DDRC &= ~((1 << PC4) | (1 << PC5));
-
-    // 2. Enable internal pull-up resistors (set bits in PORTC)
-    PORTC |= (1 << PC4) | (1 << PC5);
-    
-    LiquidCrystalDevice_t device = lq_init(0x27, 20, 4, LCD_5x8DOTS); // intialize 4-lines display
-
-    lq_turnOnBacklight(&device); // simply turning on the backlight
-
-    lq_print(&device, "Hello world!");
-    lq_setCursor(&device, 1, 0); // moving cursor to the next line
-    lq_print(&device, "How are you?");
+    lcd_i2c_init();
+    lcd_i2c_set_cursor(0, 0);
+    lcd_i2c_print("Hello world!");
     uint32_t last_sample_ms = 0;
     bool conversion_pending = false;
     uint16_t adc_val_update = 0;
-    i2c_master_init(100000); // Initialize I2C with 100kHz frequency
     timer0_init_ms();
     adc_init(0);
     sei();
@@ -54,10 +43,10 @@ int main(void) {
                 PCF8574_Write(0x20,(adc_val % 10 << 4)|((adc_val / 10) % 10));
                 PCF8574_Write(0x21,(((adc_val /100) % 10) << 4)|(adc_val / 1000));
                 adc_val_update = adc_val;
-                lq_setCursor(&device, 0, 0);
+                lcd_i2c_set_cursor(0, 0);
                 char buffer[21];
                 snprintf(buffer, sizeof(buffer), "Voltage: %4d mV", (int)(voltage * 1000));
-                lq_print(&device, buffer);
+                lcd_i2c_print(buffer);
             }
         }
     }

@@ -9,7 +9,7 @@ BAUD       = 115200
 
 # Project Files
 TARGET  = i2c_sample
-SOURCES = $(wildcard *.c driver/i2c_master.c driver/timer.c driver/adc.c display/liquid_crystal_i2c.c)
+SOURCES = $(wildcard *.c driver/twi.c driver/timer.c driver/adc.c devices/lcd_i2c.c)
 OBJECTS = $(SOURCES:.c=.o)
 
 # Toolchain
@@ -47,6 +47,6 @@ flash: $(TARGET).hex
 
 # Remove generated build files
 clean:
-	-del /Q  .\display\*.o .\driver\*.o *.o *.elf *.hex 2>NUL
+	-del /Q  .\devices\*.o .\driver\*.o *.o *.elf *.hex 2>NUL
 
 .PHONY: all size flash clean
