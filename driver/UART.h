@@ -4,10 +4,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-void uart_init(uint32_t baud);
-bool uart_putc(char c);
-void uart_puts(const char *str);
-void uart_put_uint16(uint16_t val);
-bool uart_tx_busy(void);
+void uart_init(unsigned int baud);
+void uart_transmit(uint8_t data);
+uint8_t uart_receive(void);
+void uart_print(const char *str);
 
 #endif
