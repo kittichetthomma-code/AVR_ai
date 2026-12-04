@@ -24,5 +24,7 @@ void twi_init(void);
 uint8_t twi_start(void);
 uint8_t twi_write(uint8_t data);
 void twi_stop(void);
+uint8_t twi_read_ack(void);
+uint8_t twi_read_nack(void);
 
 #endif // TWI_H
