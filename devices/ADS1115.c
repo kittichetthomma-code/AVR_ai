@@ -1,11 +1,11 @@
 #include "ADS1115.h"
-#include "../driver/twi.h"
+#include "../driver/i2c_master.h"
 #include <util/delay.h>
 #include <stdint.h>
 
 
 void ads1115_init(void) {
-    twi_init();
+    i2c_init();
 }
 
 int16_t ads1115_read_single_ended(uint8_t channel) {
@@ -18,27 +18,27 @@ int16_t ads1115_read_single_ended(uint8_t channel) {
     // Bit 8:     1   = Single-shot mode
     uint8_t config_msb = 0x80 | ((0x04 + channel) << 4) | 0x02 | 0x01;
     uint8_t config_lsb = 0x00; // Default value for other configuration bits
-    twi_start();
-    twi_write((ADS1115_ADDR << 1) | TWI_WRITE);
-    twi_write(ADS1115_REG_CONFIG);
-    twi_write(config_msb);
-    twi_write(config_lsb);
-    twi_stop();
+    i2c_start();
+    i2c_write((ADS1115_ADDR << 1) | I2C_WRITE);
+    i2c_write(ADS1115_REG_CONFIG);
+    i2c_write(config_msb);
+    i2c_write(config_lsb);
+    i2c_stop();
 
     // Wait for conversion to complete (approx. 8ms for 128 SPS)
     _delay_ms(8);
         // 3. Point to Conversion Register
-    twi_start();
-    twi_write((ADS1115_ADDR << 1) | TWI_WRITE); // SLA+W
-    twi_write(ADS1115_REG_CONV);
-    twi_stop();
+    i2c_start();
+    i2c_write((ADS1115_ADDR << 1) | I2C_WRITE); // SLA+W
+    i2c_write(ADS1115_REG_CONV);
+    i2c_stop();
 
     // 4. Read 16-bit result (MSB first)
-    twi_start();
-    twi_write((ADS1115_ADDR << 1) | TWI_READ); // SLA+R
-    uint8_t msb = twi_read_ack();
-    uint8_t lsb = twi_read_nack();
-    twi_stop();
+    i2c_start();
+    i2c_write((ADS1115_ADDR << 1) | I2C_READ); // SLA+R
+    uint8_t msb = i2c_read_ack();
+    uint8_t lsb = i2c_read_nack();
+    i2c_stop();
 
     return (int16_t)((msb << 8) | lsb);
     return 0;

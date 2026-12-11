@@ -1,10 +1,9 @@
 #ifndef LCD_I2C_H
 #define LCD_I2C_H
-
-#include <avr/io.h>
 #include <util/delay.h>
+#include "../driver/i2c_master.h"
 #include <stdint.h>
-#include "../driver/twi.h"
+#include <stdlib.h>
 
 // Default PCF8574 I2C Address (0x27 or 0x3F)
 #define LCD_I2C_ADDR    0x27
@@ -32,5 +31,6 @@ void lcd_i2c_set_cursor(uint8_t row, uint8_t col);
 void lcd_i2c_clear(void);
 void lcd_i2c_home(void);
 void lcd_i2c_backlight(uint8_t state);
+void lcd_i2c_print_u16(uint16_t value); // Function to print unsigned 16-bit integer
 
 #endif // LCD_I2C_H

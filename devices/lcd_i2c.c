@@ -3,10 +3,10 @@
 static uint8_t backlight_state = LCD_BACKLIGHT;
 
 static void pcf8574_write(uint8_t data) {
-    twi_start();
-    twi_write(LCD_I2C_ADDR << 1 | TWI_WRITE); // Send address with write bit
-    twi_write(data | backlight_state);
-    twi_stop();
+    i2c_start();
+    i2c_write(LCD_I2C_ADDR << 1 | I2C_WRITE); // Send address with write bit
+    i2c_write(data | backlight_state);
+    i2c_stop();
 }
 
 static void lcd_pulse_enable(uint8_t data) {
@@ -40,7 +40,7 @@ void lcd_i2c_data(uint8_t data) {
 }
 
 void lcd_i2c_init(void) {
-    twi_init();
+    i2c_init();
 
     // Wait for LCD power-on stabilization
     _delay_ms(100);
@@ -83,4 +83,10 @@ void lcd_i2c_set_cursor(uint8_t row, uint8_t col) {
 void lcd_i2c_backlight(uint8_t state) {
     backlight_state = state ? LCD_BACKLIGHT : 0x00;
     pcf8574_write(0x00);
+}
+
+void lcd_i2c_print_u16(uint16_t value) {
+    char buffer[6]; // Enough for 5 digits + null terminator
+    itoa(value, buffer, 10); // Convert to string in base 10
+    lcd_i2c_print(buffer);
 }

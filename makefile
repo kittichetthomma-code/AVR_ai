@@ -1,5 +1,5 @@
 # Microcontroller & Clock Settings
-MCU     = atmega328p
+MCU     = attiny85
 F_CPU   = 16000000UL
 
 # Programmer Settings (Example: Arduino Uno bootloader)
@@ -8,14 +8,15 @@ PORT       = /dev/ttyACM0
 BAUD       = 115200
 
 # Project Files
-TARGET  = i2c_sample
-SOURCES = $(wildcard *.c driver/twi.c driver/timer.c driver/adc.c devices/lcd_i2c.c)
+TARGET  = attiny85_i2c_sample
+# SOURCES = $(wildcard *.c driver/twi.c driver/timer.c driver/adc.c devices/lcd_i2c.c)
+SOURCES = ADS1115_prototype.c devices/ADS1115.c devices/lcd_i2c.c driver/i2c_master.c
 OBJECTS = $(SOURCES:.c=.o)
 
 # Toolchain
-CC      = .\avr8-gnu-toolchain-win32_x86_64\bin\avr-gcc.exe
-OBJCOPY = .\avr8-gnu-toolchain-win32_x86_64\bin\avr-objcopy.exe
-SIZE    = .\avr8-gnu-toolchain-win32_x86_64\bin\avr-size.exe   
+CC      = avr-gcc
+OBJCOPY = avr-objcopy
+SIZE    = avr-size   
 AVRDUDE = avrdude
 
 # Compiler & Linker Flags
